@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Art Appreciation Quiz — GE2404</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --cream: #faf6ee;
+    --gold: #c9973a;
+    --gold-light: #f0d898;
+    --rust: #b84c2b;
+    --sage: #4a6741;
+    --muted: #7a6e5f;
+    --card-bg: #fffdf7;
+    --border: #e8dfc8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(circle at 10% 20%, rgba(201,151,58,0.07) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(74,103,65,0.06) 0%, transparent 40%);
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background: var(--gold);
+    margin: 1rem auto 0;
+  }
+
+  .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    font-weight: 300;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    max-width: 680px;
+    margin: 1.5rem auto 0;
+    padding: 0 1rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .progress-track {
+    height: 5px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* QUIZ AREA */
+  #quiz-area {
+    max-width: 680px;
+    margin: 2rem auto;
+    padding: 0 1rem 4rem;
+  }
+
+  .question-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 20px rgba(26,18,9,0.06);
+    animation: slideIn 0.35s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-category {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .q-number {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    margin-bottom: 1.6rem;
+    color: var(--ink);
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .choice-btn {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .choice-btn .opt-letter {
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-width: 18px;
+    margin-top: 1px;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #fffbf0;
+    transform: translateX(3px);
+  }
+
+  .choice-btn.correct {
+    border-color: var(--sage);
+    background: #f0f7ee;
+    color: var(--sage);
+  }
+
+  .choice-btn.correct .opt-letter { color: var(--sage); }
+
+  .choice-btn.wrong {
+    border-color: var(--rust);
+    background: #fdf0ec;
+    color: var(--rust);
+  }
+
+  .choice-btn.wrong .opt-letter { color: var(--rust); }
+
+  .choice-btn.reveal-correct {
+    border-color: var(--sage);
+    background: #f0f7ee;
+    opacity: 0.7;
+  }
+
+  .choice-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 1.2rem;
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    display: none;
+  }
+
+  .feedback.show { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  .feedback.correct-fb {
+    background: #f0f7ee;
+    border-left: 3px solid var(--sage);
+    color: #2e5228;
+  }
+
+  .feedback.wrong-fb {
+    background: #fdf0ec;
+    border-left: 3px solid var(--rust);
+    color: #7a2e14;
+  }
+
+  .feedback strong { font-weight: 600; }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    margin-top: 1.4rem;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: none;
+    transition: background 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .next-btn:hover { background: #2e2418; }
+  .next-btn.show { display: inline-block; animation: fadeIn 0.25s ease; }
+
+  /* SCORE SCREEN */
+  #score-screen {
+    display: none;
+    max-width: 520px;
+    margin: 3rem auto;
+    padding: 0 1rem 4rem;
+    text-align: center;
+  }
+
+  #score-screen.show { display: block; animation: slideIn 0.4s ease; }
+
+  .score-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 4px 30px rgba(26,18,9,0.08);
+  }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--rust));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 4px 20px rgba(201,151,58,0.3);
+  }
+
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+  }
+
+  .score-denom {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.8);
+    margin-top: 2px;
+  }
+
+  .score-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .score-pct {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .score-msg {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-style: italic;
+    margin: 0.5rem 0 1.8rem;
+  }
+
+  .restart-btn {
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem 2.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .restart-btn:hover { background: #b5852e; transform: scale(1.02); }
+
+  .score-breakdown {
+    margin-top: 1.5rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .breakdown-item span {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* START SCREEN */
+  #start-screen {
+    max-width: 520px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+    text-align: center;
+  }
+
+  .start-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 4px 30px rgba(26,18,9,0.08);
+  }
+
+  .start-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .start-card p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+  }
+
+  .topics-list {
+    list-style: none;
+    text-align: left;
+    margin: 1.2rem 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 1rem;
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+
+  .topics-list li::before {
+    content: '◆ ';
+    color: var(--gold);
+    font-size: 0.6rem;
+  }
+
+  .start-btn {
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem 2.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background 0.2s;
+  }
+
+  .start-btn:hover { background: #2e2418; }
+
+  .count-badge {
+    display: inline-block;
+    background: var(--gold-light);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="label">STI — GE2404 Art Appreciation</p>
+  <h1>Art Appreciation <em>Quiz</em></h1>
+  <p class="subtitle">Test your knowledge from Handouts 1A & 2A</p>
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-meta">
+      <span id="prog-text">Question 1 of 55</span>
+      <span id="prog-score">Score: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="count-badge">55 Questions</div>
+    <h2>Ready to Test Yourself?</h2>
+    <p>This quiz covers all topics from your GE2404 handouts. Questions are shuffled each time!</p>
+    <ul class="topics-list">
+      <li>Art History vs Appreciation</li>
+      <li>Basic Assumptions</li>
+      <li>Visual Arts (2D & 3D)</li>
+      <li>Functions of Art</li>
+      <li>Philosophical Perspectives</li>
+      <li>Subject & Content</li>
+      <li>Levels of Meaning</li>
+      <li>Artists vs Artisans</li>
+      <li>Production Process</li>
+      <li>Medium & Technique</li>
+      <li>GAMABA Artists</li>
+      <li>Art Events & Stakeholders</li>
+    </ul>
+    <button class="start-btn" onclick="startQuiz()">Begin Quiz →</button>
+  </div>
+</div>
+
+<div id="quiz-area" style="display:none">
+  <div class="question-card" id="question-card">
+    <div class="q-category" id="q-category"></div>
+    <div class="q-number" id="q-number"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<div id="score-screen">
+  <div class="score-card">
+    <div class="score-circle">
+      <div class="score-num" id="final-score">0</div>
+      <div class="score-denom" id="final-total">/ 55</div>
+    </div>
+    <div class="score-title" id="score-title">Quiz Complete!</div>
+    <div class="score-pct" id="score-pct"></div>
+    <div class="score-msg" id="score-msg"></div>
+    <div class="score-breakdown">
+      <div class="breakdown-item">✅ Correct: <span id="b-correct">0</span></div>
+      <div class="breakdown-item">❌ Wrong: <span id="b-wrong">0</span></div>
+    </div>
+    <br>
+    <button class="restart-btn" onclick="restartQuiz()">Try Again ↺</button>
+  </div>
+</div>
+
+<script>
+const allQuestions = [
+  // --- Art History vs Appreciation ---
+  {
+    category: "Art History & Appreciation",
+    q: "What does Art History primarily focus on?",
+    choices: ["Personal emotional response to artworks", "Chronological development of art forms, styles, and artists", "Aesthetic appreciation of individual artworks", "Selling and buying of artworks"],
+    answer: 1,
+    explanation: "Art history focuses on the chronological development of art forms, styles, and artists, analyzing their significance and impact on historical narratives."
+  },
+  {
+    category: "Art History & Appreciation",
+    q: "Art appreciation emphasizes which of the following?",
+    choices: ["Objective historical analysis", "The subjective experience and personal interpretation of artworks", "The chronological order of art movements", "Economic value of art"],
+    answer: 1,
+    explanation: "Art appreciation emphasizes the subjective experience and personal interpretation of artworks through aesthetic appreciation and emotional response."
+  },
+  {
+    category: "Art History & Appreciation",
+    q: "Which field uses research, analysis, and interpretation to understand how art shapes human societies?",
+    choices: ["Art Dealing", "Art Appreciation", "Art History", "Art Criticism"],
+    answer: 2,
+    explanation: "Art history uses research, analysis, and interpretation to understand how art shapes human societies and ideologies."
+  },
+
+  // --- Basic Assumptions ---
+  {
+    category: "Basic Assumptions of Art",
+    q: "Which assumption states that art communicates emotions and ideas that resonate across cultures?",
+    choices: ["Art is cultural", "Art is universal", "Art involves experience", "Art is personal"],
+    answer: 1,
+    explanation: "The assumption 'Art is universal' includes that it communicates emotions and ideas that resonate across cultures."
+  },
+  {
+    category: "Basic Assumptions of Art",
+    q: "The assumption that art reflects society's beliefs, values, and traditions refers to which assumption?",
+    choices: ["Art is universal", "Art involves experience", "Art is cultural", "Art is representational"],
+    answer: 2,
+    explanation: "'Art is cultural' states that art reflects society's beliefs, values, and traditions."
+  },
+  {
+    category: "Basic Assumptions of Art",
+    q: "Which assumption says art engages artists and viewers emotionally and personally?",
+    choices: ["Art is universal", "Art is cultural", "Art involves experience", "Art is symbolic"],
+    answer: 2,
+    explanation: "'Art involves experience' — it engages artists and viewers emotionally and personally."
+  },
+  {
+    category: "Basic Assumptions of Art",
+    q: "Understanding a specific culture's context is necessary for interpretation under which assumption?",
+    choices: ["Art is universal", "Art is cultural", "Art involves experience", "Art is imitation"],
+    answer: 1,
+    explanation: "'Art is cultural' requires an understanding of the cultural context for interpretation."
+  },
+  {
+    category: "Basic Assumptions of Art",
+    q: "Art inspiring and remaining relevant across generations best illustrates which assumption?",
+    choices: ["Art is cultural", "Art involves experience", "Art is universal", "Art is personal"],
+    answer: 2,
+    explanation: "Remaining relevant across generations is a characteristic of 'Art is universal.'"
+  },
+
+  // --- Visual Arts ---
+  {
+    category: "Visual Arts",
+    q: "Which element does Visual Art use to evoke ideas, emotions, and experiences?",
+    choices: ["Colors, shapes, lines, and textures", "Sound, rhythm, and tempo", "Words, sentences, and paragraphs", "Movement, space, and time"],
+    answer: 0,
+    explanation: "Visual Art uses colors, shapes, lines, and textures to evoke ideas, emotions, and experiences."
+  },
+  {
+    category: "Visual Arts — 2D",
+    q: "Which of the following is NOT a 2D visual art form?",
+    choices: ["Painting", "Drawing", "Sculpture", "Printmaking"],
+    answer: 2,
+    explanation: "Sculpture is a 3D art form. 2D visual arts include painting, drawing, and printmaking."
+  },
+  {
+    category: "Visual Arts — 2D",
+    q: "Painting uses what to portray scenes, emotions, or concepts?",
+    choices: ["Pencils and charcoal on paper", "Pigments on surfaces like canvas or paper", "Printing plates and inks", "Clay and metal"],
+    answer: 1,
+    explanation: "Painting uses pigments on surfaces like canvas or paper to portray scenes, emotions, or concepts."
+  },
+  {
+    category: "Visual Arts — 2D",
+    q: "Which technique is associated with printmaking?",
+    choices: ["Blending and layering", "Carving and molding", "Etching, woodcut, or screen printing", "Assembling and constructing"],
+    answer: 2,
+    explanation: "Printmaking uses techniques like etching, woodcut, or screen printing to reproduce artwork."
+  },
+  {
+    category: "Visual Arts — 3D",
+    q: "Three-dimensional art uses which dimensions?",
+    choices: ["Height and width only", "Width and depth only", "Height, width, and depth", "Length and volume"],
+    answer: 2,
+    explanation: "3D art uses height, width, and depth to create tangible artworks."
+  },
+  {
+    category: "Visual Arts — 3D",
+    q: "Which 3D visual art form transforms materials like stone, metal, wood, or clay into intricate figures?",
+    choices: ["Architecture", "Installation Art", "Sculpture", "Printmaking"],
+    answer: 2,
+    explanation: "Sculpture transforms materials like stone, metal, wood, or clay into intricate figures."
+  },
+  {
+    category: "Visual Arts — 3D",
+    q: "Architecture involves which of the following?",
+    choices: ["Creating reproductions using printing techniques", "Designing and constructing buildings and structures", "Creating large-scale digital art", "Transforming clay into functional objects"],
+    answer: 1,
+    explanation: "Architecture involves designing and constructing buildings and structures."
+  },
+  {
+    category: "Visual Arts — 3D",
+    q: "Installation Art is described as:",
+    choices: ["Small-scale artworks placed in galleries", "2D art on flat surfaces", "Large-scale artworks designed for specific spaces, incorporating diverse materials", "Traditional sculptures carved from stone"],
+    answer: 2,
+    explanation: "Installation Art refers to large-scale artworks designed for specific spaces, incorporating diverse materials."
+  },
+
+  // --- Functions of Art ---
+  {
+    category: "Functions of Art",
+    q: "An artist-designed chair that serves both as seating and as an artistic object exemplifies which function of art?",
+    choices: ["Social Function", "Personal Function", "Physical Function", "Cultural Function"],
+    answer: 2,
+    explanation: "Physical Function provides tangible value — like an artistically designed chair that serves as seating."
+  },
+  {
+    category: "Functions of Art",
+    q: "A mural in a public space depicting historical events and fostering community dialogue is an example of which function?",
+    choices: ["Physical Function", "Social Function", "Personal Function", "Symbolic Function"],
+    answer: 1,
+    explanation: "Social Function addresses public issues and perspectives, such as a public mural celebrating cultural diversity."
+  },
+  {
+    category: "Functions of Art",
+    q: "A self-portrait painted as a means of self-expression and conveying personal emotions illustrates which function?",
+    choices: ["Social Function", "Physical Function", "Personal Function", "Universal Function"],
+    answer: 2,
+    explanation: "Personal Function offers subjective self-expression and introspection, like a self-portrait."
+  },
+
+  // --- Philosophical Perspectives ---
+  {
+    category: "Philosophical Perspectives",
+    q: "Who viewed art as imitation — as imperfect copies of ideal forms from the World of Forms?",
+    choices: ["Aristotle", "Kant", "Tolstoy", "Plato"],
+    answer: 3,
+    explanation: "Plato viewed art as imitation because it represents imperfect copies of ideal forms from the World of Forms."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "Plato's view on art led him to suggest what?",
+    choices: ["Art should be taught in all schools", "Art should be restricted or excluded to prevent distorting reality", "Art is the highest form of truth", "Art unites people through shared emotions"],
+    answer: 1,
+    explanation: "Plato suggested restricting or even excluding art to prevent it from distorting people's understanding of reality."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "Aristotle agreed with Plato that art imitates, but believed it also:",
+    choices: ["Distracts from truth", "Shows different realities and explores possibilities", "Should be banned from society", "Has no educational value"],
+    answer: 1,
+    explanation: "Aristotle saw art as a way for philosophy to uncover truths, showing different realities and exploring possibilities."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "According to Aristotle, art serves two main purposes. Which of the following is one of them?",
+    choices: ["To imitate reality perfectly", "To restrict knowledge", "To give pleasure by turning hardships into humor", "To create ideal forms"],
+    answer: 2,
+    explanation: "Aristotle said art gives pleasure by turning hardships into humor and teaches important lessons about life."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "Whose philosophical perspective involves 'disinterested judgment' in assessing beauty?",
+    choices: ["Plato", "Aristotle", "Tolstoy", "Kant"],
+    answer: 3,
+    explanation: "Kant's idea of assessing beauty involves an objective approach, distinct from personal preferences — called disinterested judgment."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "According to Kant, saying 'This painting is beautiful' rather than 'I like this painting' reflects:",
+    choices: ["A personal emotional response", "A subjective judgment", "An aesthetic judgment based on universal beauty", "A cultural interpretation"],
+    answer: 2,
+    explanation: "Kant distinguishes aesthetic judgments (universal beauty) from subjective preferences ('I like it')."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "Leo Tolstoy believed art primarily serves to:",
+    choices: ["Imitate ideal forms", "Uncover philosophical truths", "Communicate emotions from the artist to the audience", "Assess beauty objectively"],
+    answer: 2,
+    explanation: "Tolstoy believed art communicates emotions from the artist to the audience, similar to how language conveys information."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "Which of Tolstoy's works exemplifies his view of art as communication of emotion?",
+    choices: ["The Republic", "Critique of Pure Reason", "War and Peace", "Oedipus Rex"],
+    answer: 2,
+    explanation: "Tolstoy's novels 'War and Peace' and 'Anna Karenina' convey complex human feelings like love, despair, and hope."
+  },
+  {
+    category: "Philosophical Perspectives",
+    q: "Sophocles' 'Oedipus Rex' is used as an example in which philosopher's view?",
+    choices: ["Plato's Art as Imitation", "Aristotle's Art as Representation", "Kant's Disinterested Judgment", "Tolstoy's Art as Communication"],
+    answer: 1,
+    explanation: "Aristotle used tragedy like 'Oedipus Rex' as an example of art portraying human actions, emotions, and moral dilemmas."
+  },
+
+  // --- Subject and Content ---
+  {
+    category: "Subject & Content",
+    q: "Representational art is best described as:",
+    choices: ["Art that uses only abstract shapes and colors", "Art that realistically depicts recognizable objects, scenes, or figures", "Art that focuses solely on the artist's feelings", "Art that is non-figurative and symbolic only"],
+    answer: 1,
+    explanation: "Representational art realistically depicts recognizable objects, scenes, or figures to convey ideas and emotions."
+  },
+  {
+    category: "Subject & Content",
+    q: "Which of the following is an example of representational art?",
+    choices: ["Abstract Expressionism", "Minimalism", "Surrealism", "Landscape painting"],
+    answer: 3,
+    explanation: "Portraits, Landscapes, and Still Life are examples of representational art."
+  },
+  {
+    category: "Subject & Content",
+    q: "Non-representational art uses which elements to evoke emotions without recognizable objects?",
+    choices: ["Words and sentences", "Shapes, colors, forms, and textures", "Photographs and film", "Sculptures and architecture"],
+    answer: 1,
+    explanation: "Non-representational art uses shapes, colors, forms, and textures to evoke emotions or ideas without recognizable objects."
+  },
+  {
+    category: "Subject & Content",
+    q: "Frida Kahlo's self-portraits are an example of which source of subject?",
+    choices: ["Nature", "History", "Personal Experiences", "Social Commentary"],
+    answer: 2,
+    explanation: "Frida Kahlo's Self Portraits are given as an example of art inspired by Personal Experiences."
+  },
+  {
+    category: "Subject & Content",
+    q: "'Flowers Of the Field' by Ernest Walbourn exemplifies which source of subject?",
+    choices: ["History", "Personal Experiences", "Nature", "Social Commentary"],
+    answer: 2,
+    explanation: "Nature captures natural landscapes, elements, and organisms — 'Flowers Of the Field' is the example given."
+  },
+  {
+    category: "Subject & Content",
+    q: "'The Death of Marat' by David represents which source of subject?",
+    choices: ["Personal Experiences", "Nature", "Religion", "History"],
+    answer: 3,
+    explanation: "History represents events, periods, or themes. 'The Death of Marat' is the given example."
+  },
+
+  // --- Levels of Meaning ---
+  {
+    category: "Levels of Meaning",
+    q: "The literal level of meaning in art refers to:",
+    choices: ["Hidden symbols and deeper concepts", "The viewer's personal emotional response", "The straightforward depiction or narrative content", "Universal aesthetic qualities"],
+    answer: 2,
+    explanation: "Literal meaning refers to the straightforward depiction or narrative content — a painting of fruit is literally about fruit."
+  },
+  {
+    category: "Levels of Meaning",
+    q: "A red rose symbolizing love or passion is an example of which level of meaning?",
+    choices: ["Literal", "Personal", "Symbolic", "Cultural"],
+    answer: 2,
+    explanation: "The Symbolic level uses symbols to represent deeper abstract ideas or concepts — like a red rose symbolizing love."
+  },
+  {
+    category: "Levels of Meaning",
+    q: "Which level of meaning is influenced by the viewer's own experiences, beliefs, and emotions?",
+    choices: ["Literal", "Symbolic", "Personal", "Universal"],
+    answer: 2,
+    explanation: "The Personal level is when the viewer's personal experiences, beliefs, and emotions influence their connection with the artwork."
+  },
+
+  // --- Artists vs Artisans ---
+  {
+    category: "Artists & Artisans",
+    q: "Artists are primarily characterized by:",
+    choices: ["Creating functional objects using traditional techniques", "Creating original works expressing personal ideas and emotions", "Crafting items with focus on practicality", "Reproducing existing designs with precision"],
+    answer: 1,
+    explanation: "Artists create original works of art, expressing personal ideas and emotions through mediums like painting, sculpture, or digital art."
+  },
+  {
+    category: "Artists & Artisans",
+    q: "Artisans are best described as:",
+    choices: ["Artists who create purely abstract works", "People who study art history", "Skilled craftspeople who create functional or decorative objects using traditional techniques", "Professionals who sell artworks"],
+    answer: 2,
+    explanation: "Artisans are skilled craftspeople who create functional or decorative objects using traditional techniques, focusing on craftsmanship and practicality."
+  },
+  {
+    category: "Artists & Artisans",
+    q: "Vincent Van Gogh is known for which paintings?",
+    choices: ["The Two Fridas and Self-Portrait with Thorn Necklace", "Starry Night and Sunflowers", "Water Lilies and Haystacks", "The Last Supper and Creation of Adam"],
+    answer: 1,
+    explanation: "Vincent Van Gogh is known for expressive paintings like 'Starry Night' and 'Sunflowers.'"
+  },
+  {
+    category: "Artists & Artisans",
+    q: "Frida Kahlo is famous for which works?",
+    choices: ["Starry Night and Sunflowers", "The Two Fridas and Self-Portrait with Thorn Necklace and Hummingbird", "Guernica and The Persistence of Memory", "A Sunday on La Grande Jatte"],
+    answer: 1,
+    explanation: "Frida Kahlo is famous for self-portraits like 'The Two Fridas' and 'Self-Portrait with Thorn Necklace and Hummingbird.'"
+  },
+  {
+    category: "Artists & Artisans",
+    q: "A blacksmith using metalworking skills to forge tools and sculptures is an example of:",
+    choices: ["An artist", "An artisan", "A curator", "An art dealer"],
+    answer: 1,
+    explanation: "A blacksmith is an example of an artisan — skilled craftspeople using traditional techniques."
+  },
+
+  // --- Production Process ---
+  {
+    category: "Production Process",
+    q: "The pre-production stage pertains to:",
+    choices: ["Setting up and preparing for transport and display", "Execution of the artwork", "The ideation process of the artist", "Promoting the artwork to the target audience"],
+    answer: 2,
+    explanation: "Pre-production pertains to the ideation process of the artist and may overlap with production in gathering materials."
+  },
+  {
+    category: "Production Process",
+    q: "Which stage of the production process refers to the execution of the artwork?",
+    choices: ["Pre-production", "Production", "Post-production", "Distribution"],
+    answer: 1,
+    explanation: "Production refers to the execution of the artwork, varying depending on the medium and technique of the artist."
+  },
+  {
+    category: "Production Process",
+    q: "Post-production involves which of the following?",
+    choices: ["Ideation and conceptualization", "Execution of the artwork", "Setting up, tweaking, and preparing for transport, display, and promotion", "Selecting the medium and tools"],
+    answer: 2,
+    explanation: "Post-production involves setting up, tweaking, and preparing for transport, display, and promotion of the artwork."
+  },
+  {
+    category: "Production Process",
+    q: "The production process in art is described as:",
+    choices: ["Always strictly linear", "Not necessarily linear", "Always completed in three equal stages", "Linear but reversible"],
+    answer: 1,
+    explanation: "The handout states that 'the production process is not necessarily linear.'"
+  },
+
+  // --- Medium & Technique ---
+  {
+    category: "Medium & Technique",
+    q: "In art, 'medium' refers to:",
+    choices: ["The method and process used to apply material", "The material or means that the artist uses to objectify their feelings", "The subject matter of the artwork", "The philosophical perspective behind the artwork"],
+    answer: 1,
+    explanation: "Medium refers to the material or means that the artist uses to objectify their feelings or thoughts."
+  },
+  {
+    category: "Medium & Technique",
+    q: "'Technique' in art refers to:",
+    choices: ["The material used by the artist", "The theme or subject of the artwork", "The method and process used to apply the medium", "The cultural background of the artist"],
+    answer: 2,
+    explanation: "Technique refers to the method and process used to apply the medium and work with the chosen material."
+  },
+  {
+    category: "Medium & Technique",
+    q: "Art can be classified into how many categories based on medium?",
+    choices: ["Two (2D and 3D)", "Three (visual, auditory, combined)", "Four (painting, sculpture, music, dance)", "Five"],
+    answer: 1,
+    explanation: "Art can be classified into three categories based on medium: visual arts, auditory arts, and combined arts."
+  },
+  {
+    category: "Medium & Technique",
+    q: "In sculpture, which techniques are used?",
+    choices: ["Blending and layering", "Lines and shading", "Carving, assembling, and molding", "Etching and screen printing"],
+    answer: 2,
+    explanation: "Sculpture uses techniques like carving, assembling, and molding."
+  },
+  {
+    category: "Medium & Technique",
+    q: "In auditory arts, the medium of 'voice' is associated with which technique?",
+    choices: ["Composition (creating music)", "Performance (executing music)", "Production (recording and refining music)", "Electronic sound generation"],
+    answer: 1,
+    explanation: "Voice as a medium in auditory art is associated with the technique of performance (executing music)."
+  },
+  {
+    category: "Medium & Technique",
+    q: "In combined arts, installation uses spatial arrangements. Which technique is paired with this?",
+    choices: ["Blending and layering", "Carving and assembling", "Interactive elements like touch-sensitive surfaces or motion sensors", "Etching and screen printing"],
+    answer: 2,
+    explanation: "Installation art uses spatial arrangements as the medium and interactive elements (touch-sensitive surfaces, motion sensors, sound-triggered responses) as techniques."
+  },
+
+  // --- GAMABA ---
+  {
+    category: "GAMABA National Artists",
+    q: "GAMABA stands for:",
+    choices: ["Gawad sa Mga Artisano ng Bansa", "Gawad sa Manlilikha ng Bayan", "Galing at Malikhaing Bayan Award", "Grand Award for Masters of Bayan Arts"],
+    answer: 1,
+    explanation: "GAMABA stands for 'Gawad sa Manlilikha ng Bayan,' also known as the National Living Treasures Award."
+  },
+  {
+    category: "GAMABA National Artists",
+    q: "Lang Dulay was known for her intricate T'nalak designs. She is associated with which group?",
+    choices: ["B'laan", "Kalinga", "T'boli", "Bagobo"],
+    answer: 2,
+    explanation: "Lang Dulay was a renowned T'boli Dreamweaver known for her intricate T'nalak designs from Lake Sebu, South Cotabato."
+  },
+  {
+    category: "GAMABA National Artists",
+    q: "In what year was Lang Dulay awarded the GAMABA?",
+    choices: ["1998", "2000", "2010", "2016"],
+    answer: 0,
+    explanation: "Lang Dulay was awarded the GAMABA in 1998."
+  },
+  {
+    category: "GAMABA National Artists",
+    q: "Alonzo Saclag is a master of dance and music from which province?",
+    choices: ["South Cotabato", "Sarangani", "Kalinga", "Mountain Province"],
+    answer: 2,
+    explanation: "Alonzo Saclag is a master of dance and music from Lubuagan, Kalinga province."
+  },
+  {
+    category: "GAMABA National Artists",
+    q: "Estelita Bantilan is a master of which traditional craft?",
+    choices: ["T'nalak weaving", "B'laan mat weaving", "B'laan ikat weaving", "Pottery"],
+    answer: 1,
+    explanation: "Estelita Bantilan is a master of the B'laan mat weaving from Sarangani."
+  },
+  {
+    category: "GAMABA National Artists",
+    q: "Which of the following GAMABA awardees was a master B'laan ikat weaver?",
+    choices: ["Lang Dulay", "Alonzo Saclag", "Estelita Bantilan", "Yabing Masalon Dulo"],
+    answer: 3,
+    explanation: "Yabing Masalon Dulo was a master B'laan ikat weaver from Polomolok, South Cotabato."
+  },
+
+  // --- Art Events ---
+  {
+    category: "Art Events & Stakeholders",
+    q: "Art Exhibitions are best described as:",
+    choices: ["Commercial events where artworks are sold to the highest bidder", "Events where artists open their workspaces to the public", "Curated displays of artwork in galleries or museums", "Events where galleries gather to exhibit and sell artworks commercially"],
+    answer: 2,
+    explanation: "Art Exhibitions refer to curated displays of artwork in galleries or museums to showcase an artist's work to the public."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Which type of art event allows the public to see the creative process and purchase artworks directly from artists?",
+    choices: ["Art Fairs", "Art Auctions", "Open Studios", "Art Exhibitions"],
+    answer: 2,
+    explanation: "Open Studios are events where artists open their workspaces to the public, allowing them to see the creative process and purchase artworks."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Art Auctions are characterized by:",
+    choices: ["Curated displays in galleries", "Artists opening their workspaces to the public", "Commercial events with galleries and dealers", "Artworks sold to the highest bidder through competitive bidding"],
+    answer: 3,
+    explanation: "Art Auctions refer to events where artworks are sold to the highest bidder through competitive bidding held by auction houses or galleries."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Art Fairs are described as:",
+    choices: ["Private exhibitions for collectors only", "Commercial events where galleries and dealers gather to exhibit and sell artworks", "Educational workshops for students", "Events held exclusively in museums"],
+    answer: 1,
+    explanation: "Art Fairs refer to commercial events where galleries and dealers gather to exhibit and sell artworks, often including talks and programming."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Who oversees administrative and operational aspects of artistic organizations?",
+    choices: ["Art Curators", "Art Managers", "Art Collectors", "Art Dealers"],
+    answer: 1,
+    explanation: "Art Managers oversee administrative and operational aspects of artistic organizations, focusing on budgets, fundraising, marketing, and public relations."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Art Curators primarily:",
+    choices: ["Facilitate the buying and selling of artworks", "Create extensive art collections", "Select, present, and explain artworks in exhibitions", "Manage budgets and fundraising"],
+    answer: 2,
+    explanation: "Art Curators select, present, and explain artworks in exhibitions or collections, emphasizing artistic and cultural significance."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Which stakeholder typically creates extensive collections rather than purchasing individual artworks?",
+    choices: ["Art Managers", "Art Curators", "Art Dealers", "Art Collectors"],
+    answer: 3,
+    explanation: "Art Collectors typically create extensive collections rather than purchasing individual artworks."
+  },
+  {
+    category: "Art Events & Stakeholders",
+    q: "Art Dealers are characterized by:",
+    choices: ["Managing budgets and public relations", "Selecting and presenting artworks in galleries", "Facilitating the buying and selling of artworks on behalf of artists or collectors", "Creating original artworks"],
+    answer: 2,
+    explanation: "Art Dealers facilitate the buying and selling of artworks on behalf of artists, collectors, or galleries, influencing market trends."
+  }
+];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startQuiz() {
+  questions = shuffle([...allQuestions]);
+  current = 0;
+  score = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('q-category').textContent = q.category;
+  document.getElementById('q-number').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  const fill = ((current) / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = fill + '%';
+  document.getElementById('prog-text').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('prog-score').textContent = `Score: ${score}`;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${choice}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const buttons = document.querySelectorAll('.choice-btn');
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (idx === q.answer) {
+    score++;
+    buttons[idx].classList.add('correct');
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}`;
+  } else {
+    buttons[idx].classList.add('wrong');
+    buttons[q.answer].classList.add('reveal-correct');
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> The correct answer is <strong>${q.choices[q.answer]}</strong>. ${q.explanation}`;
+  }
+
+  document.getElementById('prog-score').textContent = `Score: ${score}`;
+  document.getElementById('next-btn').className = 'next-btn show';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showScore();
+  } else {
+    showQuestion();
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+  const screen = document.getElementById('score-screen');
+  screen.className = 'show';
+  screen.style.display = 'block';
+
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-total').textContent = `/ ${questions.length}`;
+  document.getElementById('score-pct').textContent = `${pct}% — ${score} out of ${questions.length} correct`;
+  document.getElementById('b-correct').textContent = score;
+  document.getElementById('b-wrong').textContent = questions.length - score;
+
+  let title, msg;
+  if (pct >= 95) { title = "Outstanding! 🏆"; msg = "You've truly mastered the material!"; }
+  else if (pct >= 85) { title = "Excellent Work! 🌟"; msg = "You have a strong grasp of art appreciation."; }
+  else if (pct >= 75) { title = "Great Job! 👏"; msg = "You understand most concepts well. Review the missed ones!"; }
+  else if (pct >= 60) { title = "Good Effort! 📚"; msg = "You're getting there — review the topics you missed."; }
+  else if (pct >= 50) { title = "Keep Studying! 💪"; msg = "Read through the handout again and try once more."; }
+  else { title = "Don't Give Up! 🎨"; msg = "Review the handout carefully and take the quiz again!"; }
+
+  document.getElementById('score-title').textContent = title;
+  document.getElementById('score-msg').textContent = msg;
+}
+
+function restartQuiz() {
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('score-screen').className = '';
+  startQuiz();
+}
+</script>
+</body>
+</html>
